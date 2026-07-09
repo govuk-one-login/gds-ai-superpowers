@@ -6,6 +6,11 @@ this is the record of what changed and when, which feeds the assurance trail.
 
 ## [Unreleased]
 
+### Added
+- **`detail-tickets` skill** — atomic skill that produces developer-ready tickets from a
+  Technical Design (supplemented by any additional sources). Focuses on contracts and
+  observable behaviour (not implementation steps); self-review via subagent before presenting.
+
 ### Changed
 - **GDS fork — re-applied the GDS layer.** Replaced the genericised `engineering-way` (ENG-*)
   engineering standard with the **GDS Way** (`_standards/gds-way/`, GDSW-* controls, grounded in
