@@ -2,11 +2,11 @@
 name: detail-tickets
 kind: atomic
 description: >
-  Produce developer-ready tickets from whatever the user provides — a Technical
-  Design, an OpenAPI spec, a sequence diagram, a written description, or any
-  combination. Each ticket must contain every detail needed to implement it
-  correctly without reference to any other document. Supports two modes: decompose
-  an entire TD into tickets, or detail a single specific ticket.
+  Produce developer-ready tickets from a Technical Design, supplemented by any
+  additional sources the user provides (stories, specs, diagrams, notes). Each
+  ticket must contain every detail needed to implement it without reference to
+  any other document. Supports two modes: decompose a TD into tickets, or detail
+  a single specific ticket.
 ---
 
 # Detail Tickets
@@ -14,13 +14,19 @@ description: >
 ## The goal
 
 Produce tickets so complete and unambiguous that they can be handed to a coding
-agent or a developer with no prior context and implemented correctly on the first
-attempt. The ticket itself must contain everything they need to develop the task.
+agent or a developer with no prior context and implemented correctly. 
+The ticket itself must contain everything they need to develop the task.
 
-If no source material is provided at all, or if you cannot write every
-Requirements field without inventing a value, interview the user before
-proceeding. Ask one targeted question at a time, state your best assumption or
+If no source material is provided at all, or if any Requirement would require
+you to invent or assume a detail not stated in the sources, stop and ask before
+writing it. Ask one targeted question at a time, state your best assumption or
 recommendation, and wait for an answer before continuing. Do not invent details.
+
+Each ticket must represent a single independently testable and deployable change.
+If a ticket's acceptance criteria span more than one concern (e.g. both an API
+endpoint and a background job, or both provisioning infrastructure and
+implementing business logic), split it and confirm the split with the user before
+detailing.
 
 ## Two modes
 
@@ -39,29 +45,23 @@ for a single ticket.
 
 ### Mode B: Detail a single ticket
 
-The user asks for a single ticket. If the work touches more than one
-independently deployable or testable concern, suggest splitting with specific
-titles and confirm before proceeding. Otherwise compose one ticket using the
-rules below.
-
-## Formatting
-
-Tickets will be copied directly into Jira. Format anything that should be code
-as a code block so it pastes correctly without manual reformatting.
+The user asks for a single ticket. Compose one ticket using the rules below.
 
 ## What a complete ticket contains
+
+Tickets will be copied directly into Jira. Format anything that should be code
+as a code block so it pastes correctly.
 
 Each ticket has these fields — all required, each specific enough to implement
 from without any other document:
 
-- **Context** — why this work is needed, where it fits.
-- **Benefit** — what completing this ticket achieves for the user or service.
-- **Requirements** — everything needed to implement the ticket: component (named
-  in the sources), contract, functional requirements, error handling,
-  security/crypto requirements; and where applicable, API details (method, path,
-  request/response shapes, status codes, headers), infrastructure (resource
-  type, configuration, IAM permissions), and data model details (fields, types,
-  keys, TTLs, enums).
+- **Context** — why this work is needed, where it fits, and what completing it
+  achieves.
+- **Requirements** — everything needed to implement the ticket. Order
+  requirements as: output contract first (the shape of what this ticket
+  produces), then inputs and dependencies, then constraints and error cases.
+  Requirements describe contracts and observable behaviour, not internal
+  implementation steps.
 - **Acceptance criteria** — Given/When/Then scenarios, each with a named
   scenario title describing the behaviour being tested (e.g. "Scenario:
   Transaction ID is displayed for log correlation"). Keep each line to a single
@@ -75,12 +75,12 @@ from without any other document:
 Before presenting to the user, spawn a subagent that receives ONLY the ticket
 (not the TD or source docs). The subagent checks:
 
-1. **Completeness** — are all relevant sections present? If it touches an API, is
-   the full spec there? If it writes data, is the model complete?
+1. **Completeness** — are all relevant sections present? Is there enough detail
+   to implement without referring to another document?
 2. **Implementability** — reading the ticket cold, is there anything unclear,
-   missing, or ambiguous? Could a developer implement this without asking a
-   question?
+   missing, or ambiguous?
+3. **Over-specification** — does the ticket prescribe internal implementation
+   steps rather than contracts and observable behaviour?
 
-The subagent must return either **PASS** (no gaps) or a numbered list of gaps.
-If gaps are returned, present them to the user and agree on how to resolve each
-one before presenting the ticket.
+The subagent must return either **PASS** or a numbered list of gaps. If gaps
+are returned, resolve them with the user before finalising the ticket.
